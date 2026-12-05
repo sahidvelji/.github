@@ -15,9 +15,7 @@ Shared configuration for my repositories.
 
 It pins GitHub Actions to digests,
 waits three days after a release before proposing it,
-automerges everything except major updates,
-and bumps the hk package URLs in `hk.pkl`,
-which Renovate has no manager for.
+and automerges everything except major updates.
 A repository adds its own settings after the `extends`;
 its `packageRules` apply after the preset's, so they win.
 
@@ -28,7 +26,10 @@ so new repositories pick up `default.json` without copying it.
 
 Repositories follow the default branch,
 so a change here reaches all of them on their next Renovate run.
-Check it with `renovate-config-validator` before pushing.
+A broken preset makes Renovate open a configuration-error issue
+in every repository that extends it.
+`renovate-config-validator` can catch that before pushing,
+but it is optional.
 
 ## Community health files
 
