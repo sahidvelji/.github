@@ -1,0 +1,14 @@
+{
+  ".github": [],
+  "dotfiles": [
+    "hk check"
+  ],
+  "sahidvelji.com": [
+    "build",
+    "hk check"
+  ],
+  "zeg": [
+    "hk check",
+    "test"
+  ]
+}
