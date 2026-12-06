@@ -12,6 +12,10 @@ shfmt = "3.15.0"
 tombi = "1.11.3"
 typos = "1.53.0"
 
+# CI runs on Linux; I work on an Apple silicon Mac.
+[settings]
+lockfile_platforms = ["linux-x64", "macos-arm64"]
+
 [tasks.lint]
 description = "Run every linter in hk.pkl over the whole repo"
 run = "hk check --all"
