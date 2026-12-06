@@ -5,7 +5,9 @@
   "dotfiles": [
     "hk check"
   ],
-  "lint": [],
+  "lint": [
+    "hk check"
+  ],
   "sahidvelji.com": [
     "build",
     "hk check"
