@@ -60,3 +60,10 @@ GitHub uses community health files in this repository,
 such as `CONTRIBUTING.md`, `SECURITY.md` and issue templates,
 as defaults for every repository that has none of its own.
 Add them here only when they suit all of my repositories.
+
+## Linting
+
+`hk.pkl` runs the same linters as my other repositories,
+with tools pinned in `mise.toml`:
+`mise run lint` checks everything and `mise run fix` applies fixes.
+CI runs the same check on every pull request and push to `main`.

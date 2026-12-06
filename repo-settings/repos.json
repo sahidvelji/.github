@@ -1,5 +1,7 @@
 {
-  ".github": [],
+  ".github": [
+    "hk check"
+  ],
   "dotfiles": [
     "hk check"
   ],

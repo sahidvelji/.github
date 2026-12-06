@@ -1,0 +1,42 @@
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+steps {
+  // Any file
+  ["check-executables-have-shebangs"] = Builtins.check_executables_have_shebangs
+  ["check-shebang-scripts-are-executable"] = Builtins.check_shebang_scripts_are_executable
+  ["betterleaks"] = Builtins.betterleaks
+  ["trailing-whitespace"] = (Builtins.trailing_whitespace) {
+    // Two trailing spaces are a Markdown line break; rumdl handles whitespace there.
+    exclude = "**/*.md"
+  }
+  ["newlines"] = Builtins.newlines
+  ["typos"] = Builtins.typos
+
+  // Shell: the mise tasks, found by their shebang.
+  ["shellcheck"] = Builtins.shellcheck
+  // shfmt reads its options from .editorconfig.
+  ["shfmt"] = Builtins.shfmt
+
+  // Data and docs
+  ["tombi"] = Builtins.tombi
+  ["tombi-format"] = Builtins.tombi_format
+  ["ryl"] = Builtins.ryl
+  ["ryl-format"] = Builtins.ryl_format
+  ["biome"] = Builtins.biome
+  ["rumdl"] = Builtins.rumdl
+  ["pkl-format"] = Builtins.pkl_format
+  ["hk-validate"] = Builtins.hk_validate
+
+  // GitHub Actions: correctness and security checks for workflows
+  ["jactionlint"] = Builtins.jactionlint
+}
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+}
