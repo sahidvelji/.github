@@ -1,0 +1,26 @@
+{
+  ".github": {
+    "checks": [],
+    "pull_request": false
+  },
+  "dotfiles": {
+    "checks": [
+      "hk check"
+    ],
+    "pull_request": false
+  },
+  "sahidvelji.com": {
+    "checks": [
+      "build",
+      "hk check"
+    ],
+    "pull_request": false
+  },
+  "zeg": {
+    "checks": [
+      "hk check",
+      "test"
+    ],
+    "pull_request": false
+  }
+}

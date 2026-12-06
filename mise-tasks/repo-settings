@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+#MISE description="Apply the shared settings and main ruleset to my GitHub repositories"
+#USAGE flag "--dry-run" help="Print each change instead of sending it"
+#USAGE arg "[repo]..." help="Repositories from repo-settings/repos.json; all of them when omitted"
+#
+# Every run sends the full settings, so running it again changes nothing,
+# and running it is how a repository that drifted gets fixed.
+# Needs a gh login with admin rights on the repositories.
+set -o errexit -o nounset -o pipefail
+
+owner="sahidvelji"
+dir="$MISE_CONFIG_ROOT/repo-settings"
+# A required check names the app that reports it; this is GitHub Actions.
+actions_app_id=15368
+
+send() {
+  local method="$1" path="$2" body="${3-}"
+  if [[ "${usage_dry_run:-false}" == "true" ]]; then
+    printf '%s %s\n' "$method" "$path"
+    [[ -z "$body" ]] || jq --compact-output . <<<"$body"
+    return
+  fi
+  if [[ -n "$body" ]]; then
+    gh api --method "$method" "$path" --input - --silent <<<"$body"
+  else
+    gh api --method "$method" "$path" --silent
+  fi
+}
+
+# The base ruleset, plus required checks and a pull request rule
+# for the repositories that ask for them.
+ruleset_for() {
+  jq --argjson repo "$1" --argjson app "$actions_app_id" '
+    .rules += [
+      if $repo.checks != [] then {
+        type: "required_status_checks",
+        parameters: {
+          strict_required_status_checks_policy: false,
+          do_not_enforce_on_create: false,
+          required_status_checks:
+            [$repo.checks[] | {context: ., integration_id: $app}]
+        }
+      } else empty end,
+      if $repo.pull_request then {
+        type: "pull_request",
+        parameters: {
+          required_approving_review_count: 0,
+          dismiss_stale_reviews_on_push: false,
+          require_code_owner_review: false,
+          require_last_push_approval: false,
+          required_review_thread_resolution: false,
+          allowed_merge_methods: ["squash"]
+        }
+      } else empty end
+    ]
+  ' "$dir/ruleset.json"
+}
+
+# Repository names have no spaces, so a plain word split is safe;
+# macOS ships bash 3.2, which has no mapfile.
+repos="${usage_repo:-}"
+if [[ -z "$repos" ]]; then
+  repos="$(jq --raw-output 'keys[]' "$dir/repos.json")"
+fi
+
+for repo in $repos; do
+  config="$(jq --compact-output --arg repo "$repo" '.[$repo] // empty' "$dir/repos.json")"
+  if [[ -z "$config" ]]; then
+    echo "$repo is not in repo-settings/repos.json" >&2
+    exit 1
+  fi
+  echo "== $owner/$repo"
+  path="repos/$owner/$repo"
+
+  send PATCH "$path" "$(jq '.repository' "$dir/settings.json")"
+  send PUT "$path/actions/permissions/workflow" "$(jq '.workflow_permissions' "$dir/settings.json")"
+  # Renovate proposes dependency updates, so Dependabot stays off.
+  send DELETE "$path/vulnerability-alerts"
+  send DELETE "$path/automated-security-fixes"
+
+  ruleset="$(ruleset_for "$config")"
+  id="$(gh api "$path/rulesets" --jq '.[] | select(.name == "main" and .source_type == "Repository") | .id')"
+  if [[ -n "$id" ]]; then
+    send PUT "$path/rulesets/$id" "$ruleset"
+  else
+    send POST "$path/rulesets" "$ruleset"
+  fi
+done
