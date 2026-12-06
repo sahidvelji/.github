@@ -41,10 +41,10 @@ and `mise run repo-settings` applies them:
   Dependabot stays off, since Renovate proposes updates.
 - `ruleset.json`: the `main` ruleset,
   which blocks deleting or force-pushing the default branch
-  and lets admins bypass it.
+  and asks for a pull request, with no approvals needed.
+  Admins can bypass it.
 - `repos.json`: the repositories to manage,
-  with each one's required checks
-  and whether changes must go through a pull request.
+  each with the checks it requires.
 
 Every run sends the full settings,
 so running it again changes nothing
