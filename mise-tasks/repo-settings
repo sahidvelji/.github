@@ -60,8 +60,8 @@ for repo in $repos; do
   send PATCH "$path" "$(jq '.repository' "$dir/settings.json")"
   send PUT "$path/actions/permissions/workflow" "$(jq '.workflow_permissions' "$dir/settings.json")"
   # Renovate proposes dependency updates, so Dependabot stays off.
+  # Security updates need alerts, so turning alerts off turns both off.
   send DELETE "$path/vulnerability-alerts"
-  send DELETE "$path/automated-security-fixes"
 
   ruleset="$(ruleset_for "$checks")"
   id="$(gh api "$path/rulesets" --jq '.[] | select(.name == "main" and .source_type == "Repository") | .id')"
