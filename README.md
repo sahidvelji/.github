@@ -61,9 +61,62 @@ such as `CONTRIBUTING.md`, `SECURITY.md` and issue templates,
 as defaults for every repository that has none of its own.
 Add them here only when they suit all of my repositories.
 
+## Shared hk and mise config
+
+`shared/` holds the lint setup every repository starts from:
+
+- `hk.pkl`: the hk steps and the commit-message hook
+- `mise.toml`: the tools those steps run
+- `tasks.toml`: `mise run lint` and `mise run fix`
+
+A repository loads all three at a release tag
+and adds its own steps, tools and tasks:
+
+```pkl
+// hk.pkl
+amends "hk:/git/github.com/sahidvelji/.github@v1.0.0/shared/hk.pkl"
+
+import "hk:/Builtins.pkl"
+
+steps {
+  ["shellcheck"] = Builtins.shellcheck
+}
+```
+
+```toml
+# mise.toml
+include = ["git::https://github.com/sahidvelji/.github.git//shared/mise.toml?ref=v1.0.0"]
+
+[tools]
+shellcheck = "0.12.0"
+
+[settings]
+lockfile_platforms = ["linux-x64", "macos-arm64"]
+
+[task_config]
+includes = [
+  "mise-tasks",
+  "git::https://github.com/sahidvelji/.github.git//shared/tasks.toml?ref=v1.0.0",
+]
+```
+
+`task_config.includes` replaces the default task directories,
+so a repository lists its own, such as `mise-tasks`, alongside the shared file.
+A repository's own entries override the shared ones.
+An included mise file cannot carry `[settings]` or `[tasks]`,
+so each repository keeps its own `lockfile_platforms`.
+
+hk accepts only a tag or a full commit SHA,
+and hk and mise cache what they fetch,
+so a change here reaches a repository once a new tag is published.
+Tag `main` after merging a change to `shared/`;
+the Renovate preset then opens a pull request in each repository
+that bumps all three pins together.
+This repository loads `shared/` by path, so it tracks every commit.
+
 ## Linting
 
-`hk.pkl` runs the same linters as my other repositories,
-with tools pinned in `mise.toml`:
+`hk.pkl` runs the shared steps plus the shell checks this repository needs,
+with tools from `mise.toml` and `shared/mise.toml`:
 `mise run lint` checks everything and `mise run fix` applies fixes.
 CI runs the same check on every pull request and push to `main`.

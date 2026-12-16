@@ -1,0 +1,11 @@
+#:schema https://mise.jdx.dev/schema/mise-task.json
+# The tasks every one of my repositories runs.
+# A repository loads them at a release tag; the README shows how.
+
+[lint]
+description = "Run every linter in hk.pkl over the whole repo"
+run = "hk check --all"
+
+[fix]
+description = "Apply every available fix from hk.pkl"
+run = "hk fix --all"

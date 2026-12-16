@@ -1,0 +1,14 @@
+# The tools that the steps in shared/hk.pkl run.
+# A repository includes this file at a release tag; the README shows how.
+# An included file accepts [tools] but not [settings] or [tasks],
+# so each repository keeps its own lockfile_platforms.
+[tools]
+"aqua:owenlamont/ryl" = "0.30.0"
+betterleaks = "v1.10.1"
+biome = "2.6.2"
+hk = { version = "2.17.0", workflow = "release.yml" }
+jactionlint = { version = "v2.7.1", workflow = "release.yaml" }
+pkl = "0.33.1"
+rumdl = "v0.4.2"
+tombi = "1.12.0"
+typos = "1.53.0"

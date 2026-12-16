@@ -17,6 +17,32 @@
         "digest"
       ],
       "automerge": true
+    },
+    {
+      "description": "My own shared config needs no wait for a release to settle.",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "sahidvelji/.github"
+      ],
+      "minimumReleaseAge": null
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Bump the release tag a repository loads the shared hk, mise tool and task config from",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)hk\\.pkl$/",
+        "/(^|/)mise\\.toml$/"
+      ],
+      "matchStrings": [
+        "hk:/git/github\\.com/sahidvelji/\\.github@(?<currentValue>v\\d[^/\"]*)/",
+        "git::https://github\\.com/sahidvelji/\\.github\\.git//[^?\"]+\\?ref=(?<currentValue>v\\d[^&\"]*)"
+      ],
+      "depNameTemplate": "sahidvelji/.github",
+      "datasourceTemplate": "github-tags"
     }
   ]
 }
