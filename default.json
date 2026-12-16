@@ -6,6 +6,7 @@
     "helpers:pinGitHubActionDigests"
   ],
   "minimumReleaseAge": "3 days",
+  "prHourlyLimit": 0,
   "packageRules": [
     {
       "description": "Each repository's CI gates minor and patch bumps. Major updates wait for review.",

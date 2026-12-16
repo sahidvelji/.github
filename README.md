@@ -15,7 +15,8 @@ Shared configuration for my repositories.
 
 It pins GitHub Actions to digests,
 waits three days after a release before proposing it,
-and automerges everything except major updates.
+automerges everything except major updates,
+and opens every update it finds on each run rather than two an hour.
 A repository adds its own settings after the `extends`;
 its `packageRules` apply after the preset's, so they win.
 
