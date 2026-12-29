@@ -1,6 +1,6 @@
 [tools]
 "aqua:owenlamont/ryl" = "0.31.0"
-arbitre = "v3.1.0"
+arbitre = "v3.2.0"
 betterleaks = "v2.0.3"
 biome = "2.6.2"
 hk = "2.19.0"
